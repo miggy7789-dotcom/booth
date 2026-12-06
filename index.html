@@ -3,254 +3,340 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flashroll Photobooth Software</title>
+<title>Flashroll Photobooth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
-body{margin:0;background:#F6F1E7;color:#17130F;font-family:'DM Sans',system-ui,sans-serif}
-a{color:inherit;text-decoration:none}
-a:hover{opacity:.8}
-details>summary{list-style:none;cursor:pointer}
-details>summary::-webkit-details-marker{display:none}
+:root{--ink:#17130F;--cream:#F6F1E7;--muted:#5B5248;--accent:#D43A24;--yellow:#FFD84D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0;letter-spacing:-0.03em}
+button,input{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 24px 48px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 24px}
+.brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;display:flex;align-items:center;gap:10px}
+.brand i{width:34px;height:34px;border-radius:10px;background:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.btn{min-height:48px;padding:12px 26px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:17px;cursor:pointer}
+.btn:hover{opacity:.85}
+.btn:focus-visible,.swatch:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dark{background:var(--ink);color:var(--cream)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.card{background:#fff;border-radius:28px;padding:32px}
+.row{display:flex;flex-wrap:wrap;gap:40px;align-items:center}
+.col{flex:1 1 380px;min-width:0}
+label.field{display:flex;flex-direction:column;gap:8px;font-weight:700}
+input[type=text]{min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:10px 16px;background:var(--cream);color:var(--ink)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{width:48px;height:48px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(23,19,15,.3)}
+.swatch[aria-checked=true]{border-color:var(--accent);outline:2px solid var(--ink);outline-offset:2px}
+.stage{position:relative;width:100%;max-width:760px;margin:0 auto;border-radius:28px;overflow:hidden;background:var(--ink);aspect-ratio:4/3}
+.stage canvas{width:100%;height:100%;display:block}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(120px,28vw,260px);color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45);pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+.rec{position:absolute;top:16px;left:16px;display:flex;align-items:center;gap:8px;background:rgba(23,19,15,.7);color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px}
+.rec b{width:10px;height:10px;border-radius:50%;background:#ff4d3a;display:inline-block}
+.dots{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.dots span{width:14px;height:14px;border-radius:50%;background:#cfc6b6}
+.dots span.on{background:var(--accent)}
+.status{text-align:center;margin-top:12px;font-size:18px;font-weight:500;min-height:28px}
+.strip{width:100%;max-width:300px;display:block;margin:0 auto;box-shadow:0 20px 40px rgba(23,19,15,.2)}
+.actions{display:flex;flex-direction:column;gap:12px}
+.qrbox{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--cream);border-radius:20px;padding:20px}
+.qrbox img{width:150px;height:150px;image-rendering:pixelated;background:#fff;border-radius:8px}
+.note{color:var(--muted);font-size:15px;line-height:1.5;margin:0}
+.err{background:#fde8e4;color:#7a1d10;border-radius:16px;padding:16px 20px;font-weight:500;line-height:1.5}
+#printArea{display:none}
+@media print{
+  @page{size:4in 6in;margin:0}
+  body{background:#fff}
+  .wrap,header{display:none!important}
+  #printArea{display:flex;width:4in;height:6in;gap:0}
+  #printArea img{width:2in;height:auto;display:block}
+}
 </style>
 </head>
 <body>
-<div style="width:100%;background:#F6F1E7;overflow:hidden">
+<div class="wrap">
+  <header>
+    <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>Flashroll Booth</div>
+  </header>
 
-<!-- NAV -->
-<div style="max-width:1200px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
-  <a href="#top" style="display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;letter-spacing:-0.02em">
-    <span style="display:inline-flex;width:34px;height:34px;border-radius:10px;background:#17130F;align-items:center;justify-content:center">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
-    </span>
-    Flashroll
-  </a>
-  <nav style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;font-size:16px;font-weight:500">
-    <a href="#features" style="padding:12px 0">Features</a>
-    <a href="#how" style="padding:12px 0">How it works</a>
-    <a href="#pricing" style="padding:12px 0">Pricing</a>
-    <a href="#faq" style="padding:12px 0">FAQ</a>
-    <a href="#start" style="background:#17130F;color:#F6F1E7;padding:12px 22px;border-radius:999px;font-weight:700">Start free</a>
-  </nav>
+  <!-- START -->
+  <section id="start" class="card">
+    <div class="row">
+      <div class="col" style="display:flex;flex-direction:column;gap:22px">
+        <h1 style="font-size:clamp(40px,7vw,64px);line-height:1">Step in. Smile. Get your strip.</h1>
+        <p class="note" style="font-size:18px">Four photos, a countdown, and a video of the whole session. Download, print or scan to take it with you.</p>
+        <label class="field">Event name on the strip
+          <input id="title" type="text" value="My Event" maxlength="28">
+        </label>
+        <div>
+          <div style="font-weight:700;margin-bottom:10px" id="frameLabel">Strip color</div>
+          <div class="swatches" role="radiogroup" aria-labelledby="frameLabel" id="swatches"></div>
+        </div>
+        <div>
+          <button class="btn primary" id="startBtn" style="font-size:20px;padding:16px 34px">Start camera</button>
+        </div>
+        <div id="camError" class="err hidden" role="alert"></div>
+      </div>
+      <div class="col" style="display:flex;justify-content:center">
+        <img id="sample" class="strip" alt="Sample photo strip preview">
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOTH -->
+  <section id="booth" class="hidden">
+    <div class="stage">
+      <canvas id="cam" width="960" height="720" aria-label="Camera preview"></canvas>
+      <div class="rec hidden" id="recTag"><b></b>REC</div>
+      <div class="count" id="count" aria-live="assertive"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="status" id="status" aria-live="polite">Ready when you are.</div>
+    <div style="display:flex;justify-content:center;margin-top:12px">
+      <button class="btn primary" id="shootBtn" style="font-size:22px;padding:16px 40px">Take photos</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="hidden card">
+    <div class="row" style="align-items:flex-start">
+      <div class="col" style="flex-basis:300px">
+        <img id="stripImg" class="strip" alt="Your photo strip">
+      </div>
+      <div class="col actions">
+        <h2 style="font-size:44px;line-height:1.05">Looking good!</h2>
+        <button class="btn primary" id="dlStrip">Download photo strip</button>
+        <button class="btn dark" id="dlVideo">Download session video</button>
+        <button class="btn" id="printBtn">Print (4x6, two strips)</button>
+        <button class="btn" id="retake">Take new photos</button>
+        <div class="qrbox" id="qrBox">
+          <div id="qrImg"></div>
+          <div style="flex:1 1 180px">
+            <h3 style="font-size:22px;margin-bottom:6px">Scan for the video</h3>
+            <p class="note" id="qrNote"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
-<!-- HERO -->
-<section id="top" style="max-width:1200px;margin:0 auto;padding:40px 24px 80px;display:flex;flex-wrap:wrap;align-items:center;gap:56px">
-  <div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:28px">
-    <div style="align-self:flex-start;background:#FFD84D;color:#17130F;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px">Photobooth software for events</div>
-    <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:76px;line-height:0.98;letter-spacing:-0.035em">The booth that runs the party.</h1>
-    <p style="margin:0;font-size:20px;line-height:1.55;color:#5B5248;max-width:520px">Turn any tablet or laptop into a branded photobooth. Shoot photos, GIFs and boomerangs, then send them to guests by QR code, text or email before they leave the frame.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:14px">
-      <a href="#start" style="background:#D43A24;color:#FFFFFF;padding:18px 32px;border-radius:999px;font-weight:700;font-size:18px">Start free trial</a>
-      <a href="#how" style="border:2px solid #17130F;padding:16px 30px;border-radius:999px;font-weight:700;font-size:18px">See how it works</a>
-    </div>
-    <p style="margin:0;font-size:15px;color:#5B5248">Works on iPad, Mac, Windows and Android. No card needed to try it.</p>
-  </div>
+<div id="printArea" aria-hidden="true"></div>
+<video id="vid" playsinline muted style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
 
-  <!-- booth visual -->
-  <div style="flex:1 1 420px;min-width:0;display:flex;justify-content:center">
-    <div style="position:relative;width:100%;max-width:480px;display:flex;justify-content:center;padding:20px 0">
-      <!-- tablet -->
-      <div style="width:300px;background:#17130F;border-radius:32px;padding:14px;transform:rotate(-4deg);box-shadow:0 30px 60px rgba(23,19,15,0.25)">
-        <div style="background:#FFD84D;border-radius:20px;height:380px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
-          <svg viewBox="0 0 200 240" width="190" height="228" aria-hidden="true" style="position:absolute;bottom:0">
-            <circle cx="100" cy="92" r="42" fill="#17130F"/>
-            <path d="M20 240c0-58 36-92 80-92s80 34 80 92z" fill="#17130F"/>
-          </svg>
-          <div style="position:absolute;top:18px;left:0;right:0;text-align:center;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase">Get ready</div>
-          <div style="position:relative;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:150px;line-height:1;color:#D43A24;margin-top:-80px">3</div>
-        </div>
-        <div style="display:flex;justify-content:center;padding:14px 0 4px">
-          <div style="width:52px;height:52px;border-radius:50%;background:#F6F1E7;border:5px solid #D43A24;box-sizing:border-box"></div>
-        </div>
-      </div>
-      <!-- photo strip -->
-      <div style="position:absolute;right:0;top:0;width:128px;background:#FFFFFF;padding:10px 10px 22px;transform:rotate(7deg);box-shadow:0 20px 40px rgba(23,19,15,0.2);display:flex;flex-direction:column;gap:8px">
-        <div style="height:92px;background:#F4A58F;position:relative;overflow:hidden"><svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="50" cy="48" r="20" fill="#17130F"/><path d="M8 100c0-28 18-40 42-40s42 12 42 40z" fill="#17130F"/></svg></div>
-        <div style="height:92px;background:#B9D8C9;position:relative;overflow:hidden"><svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="36" cy="52" r="16" fill="#17130F"/><circle cx="68" cy="48" r="16" fill="#17130F"/><path d="M4 100c0-24 14-34 32-34s32 10 32 34zM40 100c0-24 14-38 28-38s30 14 30 38z" fill="#17130F"/></svg></div>
-        <div style="height:92px;background:#FFD84D;position:relative;overflow:hidden"><svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="50" cy="44" r="20" fill="#17130F"/><path d="M8 100c0-28 18-40 42-40s42 12 42 40z" fill="#17130F"/></svg></div>
-        <div style="text-align:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:12px;letter-spacing:0.04em;margin-top:2px">YOUR EVENT NAME</div>
-      </div>
-      <!-- QR chip -->
-      <div style="position:absolute;left:0;bottom:10px;background:#FFFFFF;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;transform:rotate(3deg);box-shadow:0 16px 32px rgba(23,19,15,0.18)">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#17130F" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 20h3v1"/></svg>
-        <div style="font-size:14px;line-height:1.3;font-weight:700">Scan to get<br>your photos</div>
-      </div>
-    </div>
-  </div>
-</section>
+<script>
+/* ============ SETTINGS: edit these ============ */
+const CONFIG = {
+  // To get a working QR for the video, point this at an endpoint of yours that accepts a
+  // multipart POST (field name below) and answers with JSON like {"url":"https://.../video.webm"}.
+  UPLOAD_URL: "",
+  UPLOAD_FIELD: "video",
+  SHOTS: 4,
+  COUNTDOWN: 3
+};
+/* ============================================== */
 
-<!-- FEATURES -->
-<section id="features" style="background:#17130F;color:#F6F1E7">
-  <div style="max-width:1200px;margin:0 auto;padding:96px 24px;display:flex;flex-direction:column;gap:56px">
-    <div style="display:flex;flex-direction:column;gap:16px;max-width:700px">
-      <div style="color:#FFD84D;font-weight:700;font-size:15px;letter-spacing:0.08em;text-transform:uppercase">Features</div>
-      <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:52px;line-height:1.05;letter-spacing:-0.03em">Everything a booth needs, nothing it doesn't.</h2>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:20px">
+const FRAMES = [
+  {name:"Cream",  bg:"#F6F1E7", fg:"#17130F"},
+  {name:"Ink",    bg:"#17130F", fg:"#F6F1E7"},
+  {name:"Yellow", bg:"#FFD84D", fg:"#17130F"},
+  {name:"Red",    bg:"#D43A24", fg:"#FFFFFF"}
+];
+const $ = id => document.getElementById(id);
+const W = 960, H = 720;
+let frame = FRAMES[0], stream = null, raf = 0, photos = [], videoBlob = null, videoExt = "webm", stripURL = "", busy = false;
 
-      <div style="flex:1 1 340px;min-width:0;background:#26201A;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7 16 12 23 17z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px">Photos, GIFs and boomerangs</h3>
-        <p style="margin:0;color:#D9D1C3;line-height:1.55;font-size:17px">Let guests pick a format, then capture a single shot, a multi-frame strip, a looping GIF or a boomerang.</p>
-      </div>
+const vid = $("vid"), cam = $("cam"), cctx = cam.getContext("2d");
 
-      <div style="flex:1 1 340px;min-width:0;background:#26201A;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px">Instant sharing</h3>
-        <p style="margin:0;color:#D9D1C3;line-height:1.55;font-size:17px">Send by QR code, SMS or email the moment the shot is done, so photos land while the party is still going.</p>
-      </div>
+/* ---------- swatches ---------- */
+FRAMES.forEach((f, i) => {
+  const b = document.createElement("button");
+  b.className = "swatch"; b.type = "button"; b.style.background = f.bg;
+  b.setAttribute("role", "radio"); b.setAttribute("aria-label", f.name);
+  b.setAttribute("aria-checked", i === 0 ? "true" : "false");
+  b.onclick = () => {
+    frame = f;
+    [...$("swatches").children].forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false"));
+    drawSample();
+  };
+  $("swatches").appendChild(b);
+});
 
-      <div style="flex:1 1 340px;min-width:0;background:#26201A;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px">Templates and overlays</h3>
-        <p style="margin:0;color:#D9D1C3;line-height:1.55;font-size:17px">Drop in your own frames, logos and fonts. Build print layouts and screen themes that match the event.</p>
-      </div>
+/* ---------- strip drawing ---------- */
+const SW = 600, PW = 520, PH = 390, M = 40, GAP = 24, FOOT = 150;
+const SH = M + SHOTS() * PH + (SHOTS() - 1) * GAP + FOOT;
+function SHOTS(){ return CONFIG.SHOTS; }
 
-      <div style="flex:1 1 340px;min-width:0;background:#26201A;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px">Green screen</h3>
-        <p style="margin:0;color:#D9D1C3;line-height:1.55;font-size:17px">Swap the background with a branded scene, a beach or a skyline. No studio setup required.</p>
-      </div>
+async function drawStrip(imgs, title){
+  try { await document.fonts.load('800 44px "Bricolage Grotesque"'); } catch(e){}
+  const c = document.createElement("canvas"); c.width = SW; c.height = SH;
+  const x = c.getContext("2d");
+  x.fillStyle = frame.bg; x.fillRect(0, 0, SW, SH);
+  for (let i = 0; i < SHOTS(); i++) {
+    const y = M + i * (PH + GAP);
+    if (imgs[i]) x.drawImage(imgs[i], M, y, PW, PH);
+    else { x.fillStyle = frame.fg; x.globalAlpha = .12; x.fillRect(M, y, PW, PH); x.globalAlpha = 1; }
+  }
+  x.fillStyle = frame.fg; x.textAlign = "center";
+  x.font = '800 44px "Bricolage Grotesque", sans-serif';
+  x.fillText((title || "My Event").toUpperCase(), SW / 2, SH - FOOT + 66);
+  x.font = '500 22px "DM Sans", sans-serif';
+  x.fillText(new Date().toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}), SW / 2, SH - FOOT + 106);
+  return c.toDataURL("image/png");
+}
+async function drawSample(){ $("sample").src = await drawStrip([], $("title").value); }
+$("title").addEventListener("input", drawSample);
+drawSample();
 
-      <div style="flex:1 1 340px;min-width:0;background:#26201A;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px">Print on the spot</h3>
-        <p style="margin:0;color:#D9D1C3;line-height:1.55;font-size:17px">Connect a printer and hand out strips in seconds. Set copies per session and cap the queue.</p>
-      </div>
+/* ---------- camera ---------- */
+function showErr(msg){ const e = $("camError"); e.textContent = msg; e.classList.remove("hidden"); }
 
-      <div style="flex:1 1 340px;min-width:0;background:#26201A;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l22 22M16.7 11.1A9 9 0 0 1 19 12.5M5 12.5a9 9 0 0 1 5.2-2.4M8.5 16a5 5 0 0 1 3-1.4M12 20h.01"/></svg>
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px">Works offline</h3>
-        <p style="margin:0;color:#D9D1C3;line-height:1.55;font-size:17px">Venue Wi-Fi dropped? The booth keeps shooting and sends everything once it reconnects.</p>
-      </div>
+async function startCamera(){
+  $("camError").classList.add("hidden");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showErr("This browser can't open the camera here. Camera access needs https (like GitHub Pages) or localhost.");
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:1280}, height:{ideal:960}}, audio:false});
+  } catch (e) {
+    showErr("Couldn't open the camera. Allow camera permission in your browser and make sure no other app is using it.");
+    return;
+  }
+  vid.srcObject = stream;
+  await vid.play();
+  $("start").classList.add("hidden");
+  $("booth").classList.remove("hidden");
+  buildDots();
+  loop();
+}
 
-    </div>
-  </div>
-</section>
+function loop(){
+  const vw = vid.videoWidth, vh = vid.videoHeight;
+  if (vw && vh) {
+    let sw = vw, sh = vw * 3 / 4;
+    if (sh > vh) { sh = vh; sw = vh * 4 / 3; }
+    const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+    cctx.save(); cctx.translate(W, 0); cctx.scale(-1, 1);
+    cctx.drawImage(vid, sx, sy, sw, sh, 0, 0, W, H);
+    cctx.restore();
+  }
+  raf = requestAnimationFrame(loop);
+}
 
-<!-- HOW IT WORKS -->
-<section id="how" style="max-width:1200px;margin:0 auto;padding:96px 24px;display:flex;flex-direction:column;gap:56px">
-  <div style="display:flex;flex-direction:column;gap:16px;max-width:700px">
-    <div style="color:#D43A24;font-weight:700;font-size:15px;letter-spacing:0.08em;text-transform:uppercase">How it works</div>
-    <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:52px;line-height:1.05;letter-spacing:-0.03em">Set up in the time it takes to unpack.</h2>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:32px">
-    <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px">
-      <div style="width:56px;height:56px;border-radius:50%;background:#FFD84D;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px">1</div>
-      <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:28px">Design your booth</h3>
-      <p style="margin:0;color:#5B5248;line-height:1.55;font-size:17px">Pick a template, add your logo and colors, and choose which capture modes guests can use.</p>
-    </div>
-    <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px">
-      <div style="width:56px;height:56px;border-radius:50%;background:#FFD84D;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px">2</div>
-      <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:28px">Set it up at the venue</h3>
-      <p style="margin:0;color:#5B5248;line-height:1.55;font-size:17px">Open Flashroll on a tablet or laptop, add a stand and a light, and you are ready to shoot.</p>
-    </div>
-    <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px">
-      <div style="width:56px;height:56px;border-radius:50%;background:#FFD84D;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px">3</div>
-      <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:28px">Guests tap, smile, share</h3>
-      <p style="margin:0;color:#5B5248;line-height:1.55;font-size:17px">Everything is saved to a gallery you can open, download or share with the host after the event.</p>
-    </div>
-  </div>
-</section>
+function buildDots(){
+  $("dots").innerHTML = "";
+  for (let i = 0; i < SHOTS(); i++) $("dots").appendChild(document.createElement("span"));
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-<!-- PRICING -->
-<section id="pricing" style="background:#FFD84D">
-  <div style="max-width:1200px;margin:0 auto;padding:96px 24px;display:flex;flex-direction:column;gap:56px">
-    <div style="display:flex;flex-direction:column;gap:16px;max-width:700px">
-      <div style="font-weight:700;font-size:15px;letter-spacing:0.08em;text-transform:uppercase">Pricing</div>
-      <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:52px;line-height:1.05;letter-spacing:-0.03em">Pick the plan that fits your events.</h2>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">
+/* ---------- session ---------- */
+function pickMime(){
+  const list = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
+  return list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+}
 
-      <div style="flex:1 1 320px;min-width:0;background:#F6F1E7;border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:20px">
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:28px">Starter</h3>
-        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:44px">[YOUR PRICE]</div>
-        <p style="margin:0;color:#5B5248;line-height:1.5">For trying it out or the occasional party.</p>
-        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.4">
-          <li>Photos and GIFs</li>
-          <li>QR code sharing</li>
-          <li>Basic templates</li>
-        </ul>
-        <a href="#start" style="margin-top:auto;border:2px solid #17130F;text-align:center;padding:14px 24px;border-radius:999px;font-weight:700">Choose Starter</a>
-      </div>
+async function runSession(){
+  if (busy) return; busy = true;
+  $("shootBtn").disabled = true;
+  photos = []; videoBlob = null;
+  [...$("dots").children].forEach(d => d.classList.remove("on"));
 
-      <div style="flex:1 1 320px;min-width:0;background:#17130F;color:#F6F1E7;border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:20px">
-        <div style="align-self:flex-start;background:#FFD84D;color:#17130F;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px">Most popular</div>
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:28px">Pro</h3>
-        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:44px">[YOUR PRICE]</div>
-        <p style="margin:0;color:#D9D1C3;line-height:1.5">For working event hosts and rental booths.</p>
-        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.4">
-          <li>Everything in Starter</li>
-          <li>Boomerangs and green screen</li>
-          <li>Printing and SMS sharing</li>
-          <li>Custom branding</li>
-        </ul>
-        <a href="#start" style="margin-top:auto;background:#D43A24;color:#FFFFFF;text-align:center;padding:16px 24px;border-radius:999px;font-weight:700">Choose Pro</a>
-      </div>
+  let rec = null, chunks = [], stopped = Promise.resolve();
+  if (window.MediaRecorder) {
+    try {
+      const mime = pickMime();
+      rec = new MediaRecorder(cam.captureStream(30), mime ? {mimeType: mime} : undefined);
+      videoExt = (rec.mimeType || mime).includes("mp4") ? "mp4" : "webm";
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      stopped = new Promise(r => { rec.onstop = r; });
+      rec.start(500);
+      $("recTag").classList.remove("hidden");
+    } catch (e) { rec = null; }
+  }
 
-      <div style="flex:1 1 320px;min-width:0;background:#F6F1E7;border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:20px">
-        <h3 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:28px">Studio</h3>
-        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:44px">[YOUR PRICE]</div>
-        <p style="margin:0;color:#5B5248;line-height:1.5">For teams running several booths at once.</p>
-        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.4">
-          <li>Everything in Pro</li>
-          <li>Multiple booths and seats</li>
-          <li>Live event gallery</li>
-          <li>Priority support</li>
-        </ul>
-        <a href="#start" style="margin-top:auto;border:2px solid #17130F;text-align:center;padding:14px 24px;border-radius:999px;font-weight:700">Choose Studio</a>
-      </div>
+  for (let i = 0; i < SHOTS(); i++) {
+    $("status").textContent = "Photo " + (i + 1) + " of " + SHOTS();
+    for (let n = CONFIG.COUNTDOWN; n > 0; n--) { $("count").textContent = n; await sleep(1000); }
+    $("count").textContent = "";
+    const snap = document.createElement("canvas"); snap.width = W; snap.height = H;
+    snap.getContext("2d").drawImage(cam, 0, 0);
+    photos.push(snap);
+    $("dots").children[i].classList.add("on");
+    const fl = $("flash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
+    await sleep(1100);
+  }
 
-    </div>
-  </div>
-</section>
+  if (rec && rec.state !== "inactive") rec.stop();
+  await stopped;
+  $("recTag").classList.add("hidden");
+  if (chunks.length) videoBlob = new Blob(chunks, {type: "video/" + videoExt});
 
-<!-- FAQ -->
-<section id="faq" style="max-width:860px;margin:0 auto;padding:96px 24px;display:flex;flex-direction:column;gap:40px">
-  <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:48px;line-height:1.05;letter-spacing:-0.03em">Questions, answered.</h2>
-  <div style="display:flex;flex-direction:column">
-    <details style="border-top:2px solid #17130F;padding:24px 0">
-      <summary style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px">What hardware do I need?</summary>
-      <p style="margin:16px 0 0;color:#5B5248;line-height:1.6;font-size:17px">A tablet or laptop with a camera is enough to start. Add a stand, a ring light and a printer when you want a fuller setup.</p>
-    </details>
-    <details style="border-top:2px solid #17130F;padding:24px 0">
-      <summary style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px">Can I use my own branding?</summary>
-      <p style="margin:16px 0 0;color:#5B5248;line-height:1.6;font-size:17px">Yes. Upload your logo, frames and fonts, and set the colors for every screen guests see.</p>
-    </details>
-    <details style="border-top:2px solid #17130F;padding:24px 0">
-      <summary style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px">What happens if the internet goes down?</summary>
-      <p style="margin:16px 0 0;color:#5B5248;line-height:1.6;font-size:17px">The booth keeps capturing and queues shares, then sends them as soon as the connection comes back.</p>
-    </details>
-    <details style="border-top:2px solid #17130F;border-bottom:2px solid #17130F;padding:24px 0">
-      <summary style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px">How do guests get their photos?</summary>
-      <p style="margin:16px 0 0;color:#5B5248;line-height:1.6;font-size:17px">They scan a QR code, or enter a phone number or email on the booth screen. A shared event gallery is available on Studio.</p>
-    </details>
-  </div>
-</section>
+  $("status").textContent = "Building your strip...";
+  stripURL = await drawStrip(photos, $("title").value);
+  $("stripImg").src = stripURL;
+  $("dlVideo").disabled = !videoBlob;
+  $("booth").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  busy = false; $("shootBtn").disabled = false; $("status").textContent = "Ready when you are.";
+  setupQR();
+}
 
-<!-- CTA -->
-<section id="start" style="max-width:1200px;margin:0 auto;padding:0 24px 96px">
-  <div style="background:#D43A24;color:#FFFFFF;border-radius:36px;padding:72px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px">
-    <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:56px;line-height:1.02;letter-spacing:-0.03em;max-width:760px">Your next event deserves a better booth.</h2>
-    <p style="margin:0;font-size:20px;line-height:1.5;max-width:560px">Try Flashroll free and run your first session today.</p>
-    <a href="#top" style="background:#17130F;color:#F6F1E7;padding:18px 36px;border-radius:999px;font-weight:700;font-size:18px">Start free trial</a>
-  </div>
-</section>
+/* ---------- QR ---------- */
+function showQR(text){
+  try {
+    const qr = qrcode(0, "M"); qr.addData(text); qr.make();
+    $("qrImg").innerHTML = qr.createImgTag(6, 8);
+    const im = $("qrImg").querySelector("img"); if (im) im.alt = "QR code linking to your session video";
+  } catch (e) { $("qrImg").textContent = ""; $("qrNote").textContent = "Couldn't draw the QR code (the QR library didn't load)."; }
+}
 
-<!-- FOOTER -->
-<footer style="border-top:2px solid #17130F">
-  <div style="max-width:1200px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;font-size:15px;color:#5B5248">
-    <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;color:#17130F">Flashroll</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px 24px">
-      <a href="#features" style="padding:8px 0">Features</a>
-      <a href="#pricing" style="padding:8px 0">Pricing</a>
-      <a href="#faq" style="padding:8px 0">FAQ</a>
-    </div>
-    <div>[YOUR COMPANY NAME] &middot; All rights reserved</div>
-  </div>
-</footer>
+async function setupQR(){
+  $("qrImg").innerHTML = "";
+  if (!CONFIG.UPLOAD_URL) {
+    $("qrBox").classList.add("hidden");
+    return;
+  }
+  $("qrBox").classList.remove("hidden");
+  if (!videoBlob) { $("qrNote").textContent = "No video was recorded, so there's nothing to link."; return; }
+  $("qrNote").textContent = "Uploading your video...";
+  try {
+    const fd = new FormData(); fd.append(CONFIG.UPLOAD_FIELD, videoBlob, "session." + videoExt);
+    const res = await fetch(CONFIG.UPLOAD_URL, {method: "POST", body: fd});
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    if (!data.url) throw new Error("no url");
+    showQR(data.url);
+    $("qrNote").textContent = "Point your phone camera here to watch and save the video.";
+  } catch (e) {
+    $("qrNote").textContent = "The upload didn't work, so there's no QR this time. You can still download the video.";
+  }
+}
 
-</div>
+/* ---------- download / print ---------- */
+function save(href, name){ const a = document.createElement("a"); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$("dlStrip").onclick = () => save(stripURL, "flashroll-strip.png");
+$("dlVideo").onclick = () => { if (videoBlob) { const u = URL.createObjectURL(videoBlob); save(u, "flashroll-session." + videoExt); setTimeout(() => URL.revokeObjectURL(u), 4000); } };
+$("printBtn").onclick = () => {
+  $("printArea").innerHTML = "";
+  for (let i = 0; i < 2; i++) { const im = new Image(); im.src = stripURL; $("printArea").appendChild(im); }
+  const imgs = [...$("printArea").querySelectorAll("img")];
+  Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => {}) : 0)).then(() => window.print());
+};
+$("retake").onclick = () => { $("result").classList.add("hidden"); $("booth").classList.remove("hidden"); };
+$("shootBtn").onclick = runSession;
+$("startBtn").onclick = startCamera;
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" && !$("booth").classList.contains("hidden") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); runSession(); }
+});
+</script>
 </body>
 </html>
