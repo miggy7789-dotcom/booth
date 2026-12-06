@@ -50,6 +50,8 @@ input[type=text]{min-height:48px;border:2px solid var(--ink);border-radius:14px;
 .qrbox img{width:150px;height:150px;image-rendering:pixelated;background:#fff;border-radius:8px}
 .note{color:var(--muted);font-size:15px;line-height:1.5;margin:0}
 .err{background:#fde8e4;color:#7a1d10;border-radius:16px;padding:16px 20px;font-weight:500;line-height:1.5}
+select{min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:10px 16px;background:var(--cream);color:var(--ink);font:inherit}
+select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #printArea{display:none}
 @media print{
   @page{size:4in 6in;margin:0}
@@ -99,6 +101,9 @@ input[type=text]{min-height:48px;border:2px solid var(--ink);border-radius:14px;
       <div class="flash" id="flash"></div>
     </div>
     <div class="dots" id="dots" aria-hidden="true"></div>
+    <label class="field" style="max-width:380px;margin:18px auto 0">Camera
+      <select id="camSel"></select>
+    </label>
     <div class="status" id="status" aria-live="polite">Ready when you are.</div>
     <div style="display:flex;justify-content:center;margin-top:12px">
       <button class="btn primary" id="shootBtn" style="font-size:22px;padding:16px 40px">Take photos</button>
@@ -205,19 +210,51 @@ async function startCamera(){
     showErr("This browser can't open the camera here. Camera access needs https (like GitHub Pages) or localhost.");
     return;
   }
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user", width:{ideal:1280}, height:{ideal:960}}, audio:false});
-  } catch (e) {
+  if (!(await openStream(""))) {
     showErr("Couldn't open the camera. Allow camera permission in your browser and make sure no other app is using it.");
     return;
   }
-  vid.srcObject = stream;
-  await vid.play();
+  await fillCameras();
   $("start").classList.add("hidden");
   $("booth").classList.remove("hidden");
   buildDots();
-  loop();
+  if (!raf) loop();
 }
+
+async function openStream(deviceId){
+  const video = deviceId
+    ? {deviceId:{exact:deviceId}, width:{ideal:1280}, height:{ideal:960}}
+    : {facingMode:"user", width:{ideal:1280}, height:{ideal:960}};
+  try {
+    const next = await navigator.mediaDevices.getUserMedia({video, audio:false});
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = next;
+    vid.srcObject = stream;
+    await vid.play();
+    return true;
+  } catch (e) { return false; }
+}
+
+async function fillCameras(){
+  const sel = $("camSel");
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+  const current = stream && stream.getVideoTracks()[0] ? stream.getVideoTracks()[0].getSettings().deviceId : "";
+  sel.innerHTML = "";
+  devs.forEach((d, i) => {
+    const o = document.createElement("option");
+    o.value = d.deviceId; o.textContent = d.label || ("Camera " + (i + 1));
+    if (d.deviceId === current) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+$("camSel").onchange = async e => {
+  if (busy) return;
+  const ok = await openStream(e.target.value);
+  if (!ok) { $("status").textContent = "Couldn't switch to that camera."; await openStream(""); }
+  await fillCameras();
+};
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener)
+  navigator.mediaDevices.addEventListener("devicechange", () => { if (stream) fillCameras(); });
 
 function loop(){
   const vw = vid.videoWidth, vh = vid.videoHeight;
