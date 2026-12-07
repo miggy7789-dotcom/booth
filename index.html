@@ -3,288 +3,596 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F3EBDD">
 <title>Flashroll Photobooth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#17130F;--cream:#F6F1E7;--muted:#5B5248;--accent:#D43A24;--yellow:#FFD84D}
+:root{--paper:#F3EBDD;--ink:#1B1A17;--red:#B8322A;--green:#1F7A3A;--mustard:#F2C94C;--muted:#5A5248}
 *{box-sizing:border-box}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh}
-h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0;letter-spacing:-0.03em}
-button,input{font:inherit}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 24px 48px}
-header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 24px}
-.brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;display:flex;align-items:center;gap:10px}
-.brand i{width:34px;height:34px;border-radius:10px;background:var(--ink);display:inline-flex;align-items:center;justify-content:center}
-.btn{min-height:48px;padding:12px 26px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:17px;cursor:pointer}
-.btn:hover{opacity:.85}
-.btn:focus-visible,.swatch:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.dark{background:var(--ink);color:var(--cream)}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Patrick Hand','Comic Sans MS','Marker Felt',cursive,sans-serif;font-size:20px;line-height:1.4;min-height:100vh}
+h1,h2,h3{font-family:'Caveat Brush','Marker Felt','Comic Sans MS',cursive;font-weight:400;margin:0;line-height:1}
+h1{font-size:clamp(54px,9vw,92px);color:var(--red)}
+h2{font-size:clamp(38px,6vw,54px)}
+h3{font-size:28px}
+button,input,select{font:inherit;color:inherit}
 .hidden{display:none!important}
-.card{background:#fff;border-radius:28px;padding:32px}
-.row{display:flex;flex-wrap:wrap;gap:40px;align-items:center}
-.col{flex:1 1 380px;min-width:0}
-label.field{display:flex;flex-direction:column;gap:8px;font-weight:700}
-input[type=text]{min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:10px 16px;background:var(--cream);color:var(--ink)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 20px 56px}
+.screen{padding-top:12px}
+.note{color:var(--muted);margin:0}
+[data-focus]:focus{outline:none}
+
+/* doodle surfaces */
+.sketch{background:#fff;border:3px solid var(--ink);border-radius:22px 8px 20px 10px/10px 20px 8px 22px;box-shadow:5px 5px 0 var(--ink)}
+.btn{min-height:54px;padding:10px 26px;background:#fff;border:3px solid var(--ink);border-radius:28px 10px 26px 12px/12px 26px 10px 28px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;font-size:21px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn:hover{background:#fbf6ea}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.green{background:var(--green);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn.green:hover,.btn.red:hover{filter:brightness(1.1)}
+.btn[aria-pressed=true]{background:var(--mustard)}
+:focus-visible{outline:4px solid #1d5fd1;outline-offset:3px}
+.linkbtn{background:none;border:none;padding:10px 4px;text-decoration:underline;cursor:pointer;font-size:19px;color:var(--ink);min-height:44px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:19px}
+input[type=text],select{min-height:50px;padding:8px 14px;background:#fff;border:3px solid var(--ink);border-radius:14px 6px 12px 8px/8px 12px 6px 14px}
+
+/* HOME */
+.home{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:40px;padding-top:8px}
+.home .txt{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+.home .art{flex:1 1 300px;max-width:360px}
+.home svg{width:100%;height:auto;display:block}
+.dtext{font-family:'Caveat Brush','Marker Felt',cursive}
+
+/* SETUP */
+.setup{max-width:640px;margin:0 auto;padding:30px;display:flex;flex-direction:column;gap:24px}
+.toggle{display:flex;gap:12px;flex-wrap:wrap}
 .swatches{display:flex;gap:12px;flex-wrap:wrap}
-.swatch{width:48px;height:48px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(23,19,15,.3)}
-.swatch[aria-checked=true]{border-color:var(--accent);outline:2px solid var(--ink);outline-offset:2px}
-.stage{position:relative;width:100%;max-width:760px;margin:0 auto;border-radius:28px;overflow:hidden;background:var(--ink);aspect-ratio:4/3}
+.swatch{width:50px;height:50px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0}
+.swatch[aria-checked=true]{outline:4px solid var(--red);outline-offset:3px}
+.pair{display:flex;flex-wrap:wrap;gap:14px}
+.err{background:#fde8e4;color:#7a1d10;border:3px solid #7a1d10;border-radius:14px;padding:14px 18px}
+
+/* BOOTH */
+.booth-grid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.console{flex:0 1 270px;min-width:240px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.lamp-row{display:flex;align-items:center;gap:12px}
+.lamp{width:22px;height:22px;border-radius:50%;background:#d1362b;border:3px solid var(--ink);transition:background .3s,box-shadow .3s}
+.lamp.ready{background:#35c45f;box-shadow:0 0 14px 3px #35c45f}
+.start{width:132px;height:132px;border-radius:50%;background:var(--green);color:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);font-family:'Caveat Brush','Marker Felt',cursive;font-size:38px;cursor:pointer}
+.start:hover{filter:brightness(1.12)}
+.start:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.start[disabled]{background:#8d8d8d;cursor:not-allowed;filter:none}
+.dots{display:flex;gap:10px}
+.dots span{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:#fff}
+.dots span.on{background:var(--red)}
+.stagebox{flex:1 1 440px;min-width:0;padding:14px}
+.stage{position:relative;width:100%;aspect-ratio:4/3;background:#222;overflow:hidden;border:3px solid var(--ink)}
 .stage canvas{width:100%;height:100%;display:block}
-.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(120px,28vw,260px);color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45);pointer-events:none}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Caveat Brush',cursive;font-size:clamp(130px,26vw,260px);color:#fff;text-shadow:0 0 0 #000,4px 4px 0 #000,-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000;pointer-events:none}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.flash.go{animation:fl .5s ease-out}
-@keyframes fl{0%{opacity:.95}100%{opacity:0}}
-.rec{position:absolute;top:16px;left:16px;display:flex;align-items:center;gap:8px;background:rgba(23,19,15,.7);color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px}
-.rec b{width:10px;height:10px;border-radius:50%;background:#ff4d3a;display:inline-block}
-.dots{display:flex;gap:10px;justify-content:center;margin-top:18px}
-.dots span{width:14px;height:14px;border-radius:50%;background:#cfc6b6}
-.dots span.on{background:var(--accent)}
-.status{text-align:center;margin-top:12px;font-size:18px;font-weight:500;min-height:28px}
-.strip{width:100%;max-width:300px;display:block;margin:0 auto;box-shadow:0 20px 40px rgba(23,19,15,.2)}
-.actions{display:flex;flex-direction:column;gap:12px}
-.qrbox{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--cream);border-radius:20px;padding:20px}
-.qrbox img{width:150px;height:150px;image-rendering:pixelated;background:#fff;border-radius:8px}
-.note{color:var(--muted);font-size:15px;line-height:1.5;margin:0}
-.err{background:#fde8e4;color:#7a1d10;border-radius:16px;padding:16px 20px;font-weight:500;line-height:1.5}
-select{min-height:48px;border:2px solid var(--ink);border-radius:14px;padding:10px 16px;background:var(--cream);color:var(--ink);font:inherit}
-select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.flash.go{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.rec{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.72);color:#fff;font-size:17px;padding:4px 12px;border-radius:999px}
+.rec b{width:11px;height:11px;border-radius:50%;background:#ff4d3a;display:inline-block}
+.status{text-align:center;margin-top:16px;min-height:30px}
+
+/* RESULT */
+.result-grid{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;justify-content:center}
+.printcol{flex:0 1 320px;display:flex;flex-direction:column;align-items:center}
+.slot{width:100%;max-width:320px;height:26px;background:var(--ink);border-radius:12px;position:relative;z-index:2}
+.printwin{width:calc(100% - 28px);max-width:290px;overflow:hidden;margin-top:-6px}
+.stripwrap{position:relative;transform:translateY(0)}
+.stripwrap.print{animation:out 2.6s steps(26,end) both}
+@keyframes out{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+.stripwrap img{width:100%;display:block;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:#fff}
+#cutLayer{position:absolute;inset:0}
+#cutLayer button{position:absolute;border:3px dashed var(--red);background:rgba(184,50,42,.14);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
+#cutLayer button span{background:var(--red);border-radius:999px;padding:6px 14px;font-size:18px;display:flex;align-items:center;gap:6px}
+.actions{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:14px;max-width:520px}
+.actions .btn{width:100%}
+.qrpanel{padding:20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.qrpanel canvas{width:180px;height:180px;image-rendering:pixelated;border:3px solid var(--ink);flex:0 0 auto}
+.qrtxt{flex:1 1 170px;min-width:0}
+.qrtxt p{overflow-wrap:anywhere}
+.toast{min-height:26px;color:var(--green);font-size:19px}
 #printArea{display:none}
+@media (max-width:720px){.console{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.stripwrap.print{animation:none}.flash.go{animation:none}}
 @media print{
   @page{size:4in 6in;margin:0}
   body{background:#fff}
-  .wrap,header{display:none!important}
-  #printArea{display:flex;width:4in;height:6in;gap:0}
+  .wrap{display:none!important}
+  #printArea{display:flex;width:4in;height:6in}
   #printArea img{width:2in;height:auto;display:block}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD84D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>Flashroll Booth</div>
-  </header>
 
-  <!-- START -->
-  <section id="start" class="card">
-    <div class="row">
-      <div class="col" style="display:flex;flex-direction:column;gap:22px">
-        <h1 style="font-size:clamp(40px,7vw,64px);line-height:1">Step in. Smile. Get your strip.</h1>
-        <p class="note" style="font-size:18px">Four photos, a countdown, and a video of the whole session. Download, print or scan to take it with you.</p>
-        <label class="field">Event name on the strip
-          <input id="title" type="text" value="My Event" maxlength="28">
-        </label>
-        <div>
-          <div style="font-weight:700;margin-bottom:10px" id="frameLabel">Strip color</div>
-          <div class="swatches" role="radiogroup" aria-labelledby="frameLabel" id="swatches"></div>
-        </div>
-        <div>
-          <button class="btn primary" id="startBtn" style="font-size:20px;padding:16px 34px">Start camera</button>
-        </div>
-        <div id="camError" class="err hidden" role="alert"></div>
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <div class="home">
+      <div class="txt">
+        <h1 data-focus tabindex="-1">Flashroll Photobooth</h1>
+        <p class="note" style="font-size:24px">Step inside, pull the curtain, strike four poses. Scan the QR code after to take your photos and video home.</p>
+        <button class="btn red" id="enterBtn" style="font-size:28px;min-height:64px;padding:10px 44px">Enter</button>
       </div>
-      <div class="col" style="display:flex;justify-content:center">
-        <img id="sample" class="strip" alt="Sample photo strip preview">
+      <div class="art">
+        <svg viewBox="0 0 320 400" role="img" aria-label="Drawing of a vintage photo booth with a red curtain" stroke="#1B1A17" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 372 C90 366 200 378 300 370" fill="none"/>
+          <path d="M62 86 L258 84 L262 350 L58 352 Z" fill="#fff"/>
+          <path d="M44 38 L276 34 L282 86 L40 90 Z" fill="#F2C94C"/>
+          <text x="160" y="76" text-anchor="middle" class="dtext" font-size="40" fill="#1B1A17" stroke="none">PHOTOS</text>
+          <circle cx="160" cy="18" r="9" fill="#d1362b"/>
+          <path d="M88 112 L232 110 L234 262 L86 264 Z" fill="#B8322A"/>
+          <path d="M122 112 C118 160 126 210 120 263 M160 111 C164 170 156 215 162 263 M198 111 C194 160 202 210 196 262" fill="none" stroke-width="3"/>
+          <path d="M100 264 L100 318 M142 263 L142 318 M178 263 L178 318 M220 262 L220 318" fill="none" stroke-width="3" opacity=".0"/>
+          <path d="M104 266 C94 290 96 312 112 318 C132 322 140 304 134 282 C132 274 132 270 132 266" fill="#F2C94C"/>
+          <path d="M186 266 C186 280 184 292 190 308 C198 322 222 320 226 306 C230 292 222 276 214 266" fill="#F2C94C"/>
+          <rect x="96" y="326" width="128" height="16" rx="5" fill="#1B1A17"/>
+          <path d="M150 332 L150 360 L190 360 L190 332" fill="#fff"/>
+          <rect x="156" y="338" width="28" height="4" fill="#1B1A17" stroke="none"/>
+          <rect x="156" y="346" width="28" height="4" fill="#1B1A17" stroke="none"/>
+          <path d="M70 120 L70 330 M250 120 L250 330" fill="none" stroke-width="2" opacity=".35"/>
+        </svg>
       </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="setup" class="screen hidden">
+    <div class="setup sketch">
+      <h2 data-focus tabindex="-1">Pick your style</h2>
+      <div class="field">
+        <span id="modeLabel">Photo style</span>
+        <div class="toggle" role="radiogroup" aria-labelledby="modeLabel">
+          <button type="button" class="btn" role="radio" aria-checked="true" id="modeBw">Black and white</button>
+          <button type="button" class="btn" role="radio" aria-checked="false" id="modeColor">Color</button>
+        </div>
+      </div>
+      <label class="field"><span>Name on the strip</span>
+        <input id="title" type="text" value="Flashroll" maxlength="24" autocomplete="off">
+      </label>
+      <div class="field">
+        <span id="frameLabel">Strip color</span>
+        <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="frameLabel"></div>
+      </div>
+      <div class="pair">
+        <button class="btn green" id="takeBtn">Take photo</button>
+        <button class="btn" id="uploadBtn">Upload photo</button>
+        <input type="file" id="uploadInput" accept="image/*" multiple class="hidden">
+      </div>
+      <p class="note">Upload accepts up to 4 pictures. With fewer, they repeat to fill the strip.</p>
+      <div id="camError" class="err hidden" role="alert"></div>
+      <div><button class="linkbtn" id="setupBack">Back</button></div>
     </div>
   </section>
 
   <!-- BOOTH -->
-  <section id="booth" class="hidden">
-    <div class="stage">
-      <canvas id="cam" width="960" height="720" aria-label="Camera preview"></canvas>
-      <div class="rec hidden" id="recTag"><b></b>REC</div>
-      <div class="count" id="count" aria-live="assertive"></div>
-      <div class="flash" id="flash"></div>
-    </div>
-    <div class="dots" id="dots" aria-hidden="true"></div>
-    <label class="field" style="max-width:380px;margin:18px auto 0">Camera
-      <select id="camSel"></select>
-    </label>
-    <div class="status" id="status" aria-live="polite">Ready when you are.</div>
-    <div style="display:flex;justify-content:center;margin-top:12px">
-      <button class="btn primary" id="shootBtn" style="font-size:22px;padding:16px 40px">Take photos</button>
-    </div>
-  </section>
-
-  <!-- RESULT -->
-  <section id="result" class="hidden card">
-    <div class="row" style="align-items:flex-start">
-      <div class="col" style="flex-basis:300px">
-        <img id="stripImg" class="strip" alt="Your photo strip">
-      </div>
-      <div class="col actions">
-        <h2 style="font-size:44px;line-height:1.05">Looking good!</h2>
-        <button class="btn primary" id="dlStrip">Download photo strip</button>
-        <button class="btn dark" id="dlVideo">Download session video</button>
-        <button class="btn" id="printBtn">Print (4x6, two strips)</button>
-        <button class="btn" id="retake">Take new photos</button>
-        <div class="qrbox" id="qrBox">
-          <div id="qrImg"></div>
-          <div style="flex:1 1 180px">
-            <h3 style="font-size:22px;margin-bottom:6px">Scan for the video</h3>
-            <p class="note" id="qrNote"></p>
-          </div>
+  <section id="booth" class="screen hidden">
+    <div class="booth-grid">
+      <aside class="console sketch">
+        <h2 data-focus tabindex="-1" style="font-size:40px">Booth</h2>
+        <div class="lamp-row"><span class="lamp" id="lamp"></span><span id="lampText">Warming up...</span></div>
+        <button class="start" id="shootBtn" disabled>Start</button>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <label class="field" style="width:100%"><span>Camera</span><select id="camSel"></select></label>
+        <button class="linkbtn" id="exitBtn">Exit booth</button>
+      </aside>
+      <div class="stagebox sketch">
+        <div class="stage">
+          <canvas id="cam" width="960" height="720" aria-label="Camera preview"></canvas>
+          <div class="rec hidden" id="recTag"><b></b>REC</div>
+          <div class="count" id="count" aria-live="assertive"></div>
+          <div class="flash" id="flash"></div>
         </div>
       </div>
     </div>
+    <div class="status" id="status" aria-live="polite">Press Start when you are ready.</div>
   </section>
-</div>
 
+  <!-- RESULT -->
+  <section id="result" class="screen hidden">
+    <div class="result-grid">
+      <div class="printcol">
+        <div class="slot" aria-hidden="true"></div>
+        <div class="printwin">
+          <div class="stripwrap" id="stripWrap">
+            <img id="stripImg" alt="Your photo strip">
+            <div id="cutLayer" class="hidden"></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <h2 data-focus tabindex="-1">Fresh from the booth!</h2>
+        <button class="btn green" id="dlStrip">Download strip</button>
+        <button class="btn" id="dlVideo">Download video</button>
+        <button class="btn" id="cutBtn" aria-pressed="false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+          Cut out one photo
+        </button>
+        <button class="btn" id="shareBtn">Share link</button>
+        <button class="btn" id="pdfBtn">Download PDF for printing (4x6)</button>
+        <p class="note" style="font-size:17px">Two copies of the strip on one 4x6 sheet. When you print, choose actual size (100%), not "fit to page".</p>
+        <button class="btn" id="printBtn">Print from browser</button>
+        <div class="toast" id="toast" aria-live="polite"></div>
+        <div class="qrpanel sketch" id="qrPanel">
+          <div id="qrHolder"></div>
+          <div class="qrtxt">
+            <h3 id="qrTitle">Scan to download</h3>
+            <p class="note" id="qrNote"></p>
+            <button class="linkbtn hidden" id="qrRetry">Try again</button>
+          </div>
+        </div>
+        <button class="btn red" id="againBtn">Take new photos</button>
+      </div>
+    </div>
+  </section>
+
+</div>
 <div id="printArea" aria-hidden="true"></div>
 <video id="vid" playsinline muted style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
 
 <script>
-/* ============ SETTINGS: edit these ============ */
+/*QR-START*/
+/* Small QR code generator (byte mode, error correction M, versions 1-10) so the booth needs no internet. */
+const QR = (() => {
+  const ECC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+  const BLK = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const bit = (v, i) => ((v >>> i) & 1) !== 0;
+  function rawModules(v) {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+    return r;
+  }
+  function gfMul(x, y) {
+    let z = 0;
+    for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; }
+    return z;
+  }
+  function rsDivisor(deg) {
+    const r = new Array(deg).fill(0); r[deg - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < deg; i++) {
+      for (let j = 0; j < deg; j++) { r[j] = gfMul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; }
+      root = gfMul(root, 2);
+    }
+    return r;
+  }
+  function rsRemainder(data, div) {
+    const r = div.map(() => 0);
+    for (const b of data) {
+      const f = b ^ r.shift(); r.push(0);
+      div.forEach((c, i) => { r[i] ^= gfMul(c, f); });
+    }
+    return r;
+  }
+  function penalty(m, size) {
+    let p = 0, dark = 0;
+    const lines = [];
+    for (let y = 0; y < size; y++) lines.push(m[y].map(c => (c ? '1' : '0')).join(''));
+    for (let x = 0; x < size; x++) { let s = ''; for (let y = 0; y < size; y++) s += m[y][x] ? '1' : '0'; lines.push(s); }
+    for (const s of lines) {
+      for (const r of s.match(/0+|1+/g)) if (r.length >= 5) p += 3 + r.length - 5;
+      p += 40 * ((s.match(/(?=10111010000)/g) || []).length + (s.match(/(?=00001011101)/g) || []).length);
+    }
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if (m[y][x]) dark++;
+      if (x < size - 1 && y < size - 1 && m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) p += 3;
+    }
+    const total = size * size;
+    p += 10 * (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1);
+    return p;
+  }
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver = 0, dataCw = 0;
+    for (let v = 1; v <= 10; v++) {
+      const dc = Math.floor(rawModules(v) / 8) - ECC[v - 1] * BLK[v - 1];
+      if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= dc * 8) { ver = v; dataCw = dc; break; }
+    }
+    if (!ver) throw new Error('Text too long for QR');
+    const bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const cap = dataCw * 8;
+    put(0, Math.min(4, cap - bits.length));
+    while (bits.length % 8) bits.push(0);
+    for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+
+    const eccLen = ECC[ver - 1], nb = BLK[ver - 1], raw = Math.floor(rawModules(ver) / 8);
+    const shortCount = nb - (raw % nb), shortLen = Math.floor(raw / nb);
+    const div = rsDivisor(eccLen), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) {
+      const len = shortLen - eccLen + (i < shortCount ? 0 : 1);
+      const dat = data.slice(k, k + len); k += len;
+      const ecc = rsRemainder(dat, div);
+      if (i < shortCount) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - eccLen || j >= shortCount) all.push(b[i]); });
+
+    const size = ver * 4 + 17;
+    const m = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const setF = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+        if (x >= 0 && x < size && y >= 0 && y < size) setF(x, y, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const na = ver === 1 ? 0 : Math.floor(ver / 7) + 2;
+    const pos = [];
+    if (na) {
+      const step = Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2;
+      pos.push(6);
+      for (let p = size - 7; pos.length < na; p -= step) pos.splice(1, 0, p);
+    }
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setF(pos[i] + dx, pos[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const formatBits = mask => {
+      const d = (0 << 3) | mask; let rem = d;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const bits15 = ((d << 10) | rem) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) setF(8, i, bit(bits15, i));
+      setF(8, 7, bit(bits15, 6)); setF(8, 8, bit(bits15, 7)); setF(7, 8, bit(bits15, 8));
+      for (let i = 9; i < 15; i++) setF(14 - i, 8, bit(bits15, i));
+      for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, bit(bits15, i));
+      for (let i = 8; i < 15; i++) setF(8, size - 15 + i, bit(bits15, i));
+      setF(8, size - 8, true);
+    };
+    formatBits(0);
+    if (ver >= 7) {
+      let rem = ver;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      const vb = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const a = size - 11 + (i % 3), b = Math.floor(i / 3);
+        setF(a, b, bit(vb, i)); setF(b, a, bit(vb, i));
+      }
+    }
+    let k = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!fn[y][x] && k < all.length * 8) { m[y][x] = bit(all[k >>> 3], 7 - (k & 7)); k++; }
+      }
+    }
+    const applyMask = mask => {
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        let inv;
+        switch (mask) {
+          case 0: inv = (x + y) % 2 === 0; break;
+          case 1: inv = y % 2 === 0; break;
+          case 2: inv = x % 3 === 0; break;
+          case 3: inv = (x + y) % 3 === 0; break;
+          case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+          case 5: inv = (x * y) % 2 + (x * y) % 3 === 0; break;
+          case 6: inv = ((x * y) % 2 + (x * y) % 3) % 2 === 0; break;
+          default: inv = ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+        }
+        if (!fn[y][x] && inv) m[y][x] = !m[y][x];
+      }
+    };
+    let best = 0, bestP = Infinity;
+    for (let mask = 0; mask < 8; mask++) {
+      applyMask(mask); formatBits(mask);
+      const p = penalty(m, size);
+      if (p < bestP) { bestP = p; best = mask; }
+      applyMask(mask);
+    }
+    applyMask(best); formatBits(best);
+    return { size, modules: m };
+  }
+  return { encode };
+})();
+/*QR-END*/
+</script>
+
+<script>
 const CONFIG = {
-  // To get a working QR for the video, point this at an endpoint of yours that accepts a
-  // multipart POST (field name below) and answers with JSON like {"url":"https://.../video.webm"}.
-  UPLOAD_URL: "",
-  UPLOAD_FIELD: "video",
+  SERVER: "",      // leave empty when the booth is opened from server.js
   SHOTS: 4,
   COUNTDOWN: 3
 };
-/* ============================================== */
-
-const FRAMES = [
-  {name:"Cream",  bg:"#F6F1E7", fg:"#17130F"},
-  {name:"Ink",    bg:"#17130F", fg:"#F6F1E7"},
-  {name:"Yellow", bg:"#FFD84D", fg:"#17130F"},
-  {name:"Red",    bg:"#D43A24", fg:"#FFFFFF"}
-];
+const BASE = CONFIG.SERVER.replace(/\/+$/, "");
 const $ = id => document.getElementById(id);
 const W = 960, H = 720;
-let frame = FRAMES[0], stream = null, raf = 0, photos = [], videoBlob = null, videoExt = "webm", stripURL = "", busy = false;
+const FRAMES = [
+  {name: "Paper", bg: "#F7F2E8", fg: "#1B1A17"},
+  {name: "Black", bg: "#1B1A17", fg: "#F7F2E8"},
+  {name: "Mustard", bg: "#F2C94C", fg: "#1B1A17"},
+  {name: "Red", bg: "#B8322A", fg: "#FFFFFF"}
+];
+const CAN_FILTER = typeof CanvasRenderingContext2D !== "undefined" && "filter" in CanvasRenderingContext2D.prototype;
+
+let mode = "bw", frame = FRAMES[0], source = "camera";
+let stream = null, raf = 0, busy = false, serverOK = false;
+let videoBlob = null, videoExt = "mp4", stripBlob = null, photoBlobs = [], urls = [], stripURL = "", photoURLs = [], sessionUrl = "";
+let uploadToken = 0;
 
 const vid = $("vid"), cam = $("cam"), cctx = cam.getContext("2d");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- swatches ---------- */
+/* ---------- screens ---------- */
+function show(name){
+  ["home", "setup", "booth", "result"].forEach(n => $(n).classList.toggle("hidden", n !== name));
+  const h = $(name).querySelector("[data-focus]");
+  if (h) h.focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+function toast(msg){ $("toast").textContent = msg; setTimeout(() => { if ($("toast").textContent === msg) $("toast").textContent = ""; }, 3500); }
+function showErr(msg){ const e = $("camError"); e.textContent = msg; e.classList.remove("hidden"); }
+
+/* ---------- server check ---------- */
+async function checkServer(){
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 2500);
+    const r = await fetch(BASE + "/api/info", {signal: c.signal});
+    clearTimeout(t);
+    serverOK = r.ok && (await r.json()).ok === true;
+  } catch (e) { serverOK = false; }
+}
+checkServer();
+
+/* ---------- setup controls ---------- */
+$("enterBtn").onclick = () => show("setup");
+$("setupBack").onclick = () => show("home");
+function setMode(m){
+  mode = m;
+  $("modeBw").setAttribute("aria-checked", m === "bw");
+  $("modeColor").setAttribute("aria-checked", m === "color");
+  $("modeBw").style.background = m === "bw" ? "var(--mustard)" : "";
+  $("modeColor").style.background = m === "color" ? "var(--mustard)" : "";
+}
+$("modeBw").onclick = () => setMode("bw");
+$("modeColor").onclick = () => setMode("color");
+setMode("bw");
 FRAMES.forEach((f, i) => {
   const b = document.createElement("button");
-  b.className = "swatch"; b.type = "button"; b.style.background = f.bg;
+  b.type = "button"; b.className = "swatch"; b.style.background = f.bg;
   b.setAttribute("role", "radio"); b.setAttribute("aria-label", f.name);
-  b.setAttribute("aria-checked", i === 0 ? "true" : "false");
-  b.onclick = () => {
-    frame = f;
-    [...$("swatches").children].forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false"));
-    drawSample();
-  };
+  b.setAttribute("aria-checked", i === 0);
+  b.onclick = () => { frame = f; [...$("swatches").children].forEach(x => x.setAttribute("aria-checked", x === b)); };
   $("swatches").appendChild(b);
 });
 
-/* ---------- strip drawing ---------- */
-const SW = 600, PW = 520, PH = 390, M = 40, GAP = 24, FOOT = 150;
-const SH = M + SHOTS() * PH + (SHOTS() - 1) * GAP + FOOT;
-function SHOTS(){ return CONFIG.SHOTS; }
-
-async function drawStrip(imgs, title){
-  try { await document.fonts.load('800 44px "Bricolage Grotesque"'); } catch(e){}
-  const c = document.createElement("canvas"); c.width = SW; c.height = SH;
-  const x = c.getContext("2d");
-  x.fillStyle = frame.bg; x.fillRect(0, 0, SW, SH);
-  for (let i = 0; i < SHOTS(); i++) {
-    const y = M + i * (PH + GAP);
-    if (imgs[i]) x.drawImage(imgs[i], M, y, PW, PH);
-    else { x.fillStyle = frame.fg; x.globalAlpha = .12; x.fillRect(M, y, PW, PH); x.globalAlpha = 1; }
+/* ---------- image helpers ---------- */
+function applyGray(ctx, w, h){
+  const d = ctx.getImageData(0, 0, w, h), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const v = p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114;
+    const c = Math.max(0, Math.min(255, (v - 128) * 1.1 + 128));
+    p[i] = p[i + 1] = p[i + 2] = c;
   }
-  x.fillStyle = frame.fg; x.textAlign = "center";
-  x.font = '800 44px "Bricolage Grotesque", sans-serif';
-  x.fillText((title || "My Event").toUpperCase(), SW / 2, SH - FOOT + 66);
-  x.font = '500 22px "DM Sans", sans-serif';
-  x.fillText(new Date().toLocaleDateString(undefined, {year:"numeric", month:"long", day:"numeric"}), SW / 2, SH - FOOT + 106);
-  return c.toDataURL("image/png");
+  ctx.putImageData(d, 0, 0);
 }
-async function drawSample(){ $("sample").src = await drawStrip([], $("title").value); }
-$("title").addEventListener("input", drawSample);
-drawSample();
+function drawCover(ctx, src, sw, sh, mirror){
+  let cw = sw, ch = sw * H / W;
+  if (ch > sh) { ch = sh; cw = sh * W / H; }
+  const sx = (sw - cw) / 2, sy = (sh - ch) / 2;
+  ctx.save();
+  if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+  if (mode === "bw" && CAN_FILTER) ctx.filter = "grayscale(1) contrast(1.1)";
+  ctx.drawImage(src, sx, sy, cw, ch, 0, 0, W, H);
+  ctx.restore();
+  if (mode === "bw" && !CAN_FILTER) applyGray(ctx, W, H);
+}
+const canvasBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+
+/* ---------- strip ---------- */
+/* 600 x 1800 = exactly 2in x 6in, so two strips fill one 4x6 sheet */
+const SW = 600, PW = 520, PH = 390, M = 40, GAP = 24, FOOT = 128;
+const SH = M + CONFIG.SHOTS * PH + (CONFIG.SHOTS - 1) * GAP + FOOT;
+async function buildStrip(canvases, scale = 1){
+  try { await document.fonts.load('52px "Caveat Brush"'); await document.fonts.load('24px "Patrick Hand"'); } catch (e) {}
+  const c = document.createElement("canvas"); c.width = SW * scale; c.height = SH * scale;
+  const x = c.getContext("2d");
+  x.scale(scale, scale);
+  x.fillStyle = frame.bg; x.fillRect(0, 0, SW, SH);
+  canvases.forEach((p, i) => x.drawImage(p, M, M + i * (PH + GAP), PW, PH));
+  x.fillStyle = frame.fg; x.textAlign = "center";
+  x.font = '60px "Caveat Brush","Marker Felt","Comic Sans MS",cursive';
+  x.fillText(($("title").value.trim() || "Flashroll"), SW / 2, SH - FOOT + 68);
+  x.font = '26px "Patrick Hand","Comic Sans MS",cursive';
+  x.fillText(new Date().toLocaleDateString(undefined, {year: "numeric", month: "long", day: "numeric"}), SW / 2, SH - FOOT + 108);
+  return c;
+}
 
 /* ---------- camera ---------- */
-function showErr(msg){ const e = $("camError"); e.textContent = msg; e.classList.remove("hidden"); }
-
-async function startCamera(){
+async function openStream(deviceId){
+  const video = deviceId
+    ? {deviceId: {exact: deviceId}, width: {ideal: 1280}, height: {ideal: 960}}
+    : {facingMode: "user", width: {ideal: 1280}, height: {ideal: 960}};
+  try {
+    const next = await navigator.mediaDevices.getUserMedia({video, audio: false});
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = next; vid.srcObject = stream;
+    await vid.play();
+    return true;
+  } catch (e) { return false; }
+}
+async function fillCameras(){
+  const sel = $("camSel");
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+  const cur = stream && stream.getVideoTracks()[0] ? stream.getVideoTracks()[0].getSettings().deviceId : "";
+  sel.innerHTML = "";
+  devs.forEach((d, i) => {
+    const o = document.createElement("option");
+    o.value = d.deviceId; o.textContent = d.label || ("Camera " + (i + 1));
+    if (d.deviceId === cur) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+function setLamp(ready){
+  $("lamp").classList.toggle("ready", ready);
+  $("lampText").textContent = ready ? "Camera ready" : "Warming up...";
+  $("shootBtn").disabled = !ready;
+}
+function loop(){
+  const vw = vid.videoWidth, vh = vid.videoHeight;
+  if (vw && vh) drawCover(cctx, vid, vw, vh, true);
+  raf = requestAnimationFrame(loop);
+}
+$("takeBtn").onclick = async () => {
   $("camError").classList.add("hidden");
+  source = "camera";
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showErr("This browser can't open the camera here. Camera access needs https (like GitHub Pages) or localhost.");
+    showErr("This page can't open the camera. Camera access needs localhost or https. Open the booth at http://localhost:3000 on the computer running server.js.");
     return;
   }
+  setLamp(false);
   if (!(await openStream(""))) {
     showErr("Couldn't open the camera. Allow camera permission in your browser and make sure no other app is using it.");
     return;
   }
   await fillCameras();
-  $("start").classList.add("hidden");
-  $("booth").classList.remove("hidden");
   buildDots();
+  show("booth");
+  setLamp(true);
   if (!raf) loop();
-}
-
-async function openStream(deviceId){
-  const video = deviceId
-    ? {deviceId:{exact:deviceId}, width:{ideal:1280}, height:{ideal:960}}
-    : {facingMode:"user", width:{ideal:1280}, height:{ideal:960}};
-  try {
-    const next = await navigator.mediaDevices.getUserMedia({video, audio:false});
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    stream = next;
-    vid.srcObject = stream;
-    await vid.play();
-    return true;
-  } catch (e) { return false; }
-}
-
-async function fillCameras(){
-  const sel = $("camSel");
-  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
-  const current = stream && stream.getVideoTracks()[0] ? stream.getVideoTracks()[0].getSettings().deviceId : "";
-  sel.innerHTML = "";
-  devs.forEach((d, i) => {
-    const o = document.createElement("option");
-    o.value = d.deviceId; o.textContent = d.label || ("Camera " + (i + 1));
-    if (d.deviceId === current) o.selected = true;
-    sel.appendChild(o);
-  });
-}
+};
 $("camSel").onchange = async e => {
   if (busy) return;
-  const ok = await openStream(e.target.value);
-  if (!ok) { $("status").textContent = "Couldn't switch to that camera."; await openStream(""); }
-  await fillCameras();
+  setLamp(false);
+  if (!(await openStream(e.target.value))) { $("status").textContent = "Couldn't switch to that camera."; await openStream(""); }
+  await fillCameras(); setLamp(true);
 };
 if (navigator.mediaDevices && navigator.mediaDevices.addEventListener)
   navigator.mediaDevices.addEventListener("devicechange", () => { if (stream) fillCameras(); });
-
-function loop(){
-  const vw = vid.videoWidth, vh = vid.videoHeight;
-  if (vw && vh) {
-    let sw = vw, sh = vw * 3 / 4;
-    if (sh > vh) { sh = vh; sw = vh * 4 / 3; }
-    const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
-    cctx.save(); cctx.translate(W, 0); cctx.scale(-1, 1);
-    cctx.drawImage(vid, sx, sy, sw, sh, 0, 0, W, H);
-    cctx.restore();
-  }
-  raf = requestAnimationFrame(loop);
-}
-
+$("exitBtn").onclick = () => {
+  if (busy) return;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  cancelAnimationFrame(raf); raf = 0;
+  show("home");
+};
 function buildDots(){
   $("dots").innerHTML = "";
-  for (let i = 0; i < SHOTS(); i++) $("dots").appendChild(document.createElement("span"));
+  for (let i = 0; i < CONFIG.SHOTS; i++) $("dots").appendChild(document.createElement("span"));
 }
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- session ---------- */
+/* ---------- shooting ---------- */
 function pickMime(){
-  const list = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
+  const list = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
   return list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
 }
-
 async function runSession(){
-  if (busy) return; busy = true;
-  $("shootBtn").disabled = true;
-  photos = []; videoBlob = null;
+  if (busy || $("shootBtn").disabled) return;
+  busy = true; $("shootBtn").disabled = true; $("camSel").disabled = true; $("exitBtn").disabled = true;
+  const shots = [];
   [...$("dots").children].forEach(d => d.classList.remove("on"));
 
   let rec = null, chunks = [], stopped = Promise.resolve();
@@ -299,81 +607,204 @@ async function runSession(){
       $("recTag").classList.remove("hidden");
     } catch (e) { rec = null; }
   }
-
-  for (let i = 0; i < SHOTS(); i++) {
-    $("status").textContent = "Photo " + (i + 1) + " of " + SHOTS();
+  for (let i = 0; i < CONFIG.SHOTS; i++) {
+    $("status").textContent = "Photo " + (i + 1) + " of " + CONFIG.SHOTS + ". Strike a pose!";
     for (let n = CONFIG.COUNTDOWN; n > 0; n--) { $("count").textContent = n; await sleep(1000); }
     $("count").textContent = "";
     const snap = document.createElement("canvas"); snap.width = W; snap.height = H;
     snap.getContext("2d").drawImage(cam, 0, 0);
-    photos.push(snap);
+    shots.push(snap);
     $("dots").children[i].classList.add("on");
     const fl = $("flash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
-    await sleep(1100);
+    await sleep(900);
   }
-
   if (rec && rec.state !== "inactive") rec.stop();
   await stopped;
   $("recTag").classList.add("hidden");
-  if (chunks.length) videoBlob = new Blob(chunks, {type: "video/" + videoExt});
+  const vblob = chunks.length ? new Blob(chunks, {type: "video/" + videoExt}) : null;
+  $("status").textContent = "Printing your strip...";
+  await finishSession(shots, vblob);
+  busy = false; $("camSel").disabled = false; $("exitBtn").disabled = false; $("shootBtn").disabled = false;
+  $("status").textContent = "Press Start when you are ready.";
+}
+$("shootBtn").onclick = runSession;
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" && !$("booth").classList.contains("hidden") && !/^(BUTTON|SELECT|INPUT)$/.test(document.activeElement.tagName)) { e.preventDefault(); runSession(); }
+});
 
-  $("status").textContent = "Building your strip...";
-  stripURL = await drawStrip(photos, $("title").value);
+/* ---------- upload photos instead of the camera ---------- */
+$("uploadBtn").onclick = () => $("uploadInput").click();
+$("uploadInput").onchange = async e => {
+  const files = [...e.target.files].slice(0, CONFIG.SHOTS);
+  e.target.value = "";
+  if (!files.length) return;
+  $("camError").classList.add("hidden");
+  source = "upload";
+  const imgs = [];
+  for (const f of files) { try { imgs.push(await createImageBitmap(f)); } catch (err) {} }
+  if (!imgs.length) { showErr("Those files could not be read as pictures."); return; }
+  const shots = [];
+  for (let i = 0; i < CONFIG.SHOTS; i++) {
+    const im = imgs[i % imgs.length];
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    drawCover(c.getContext("2d"), im, im.width, im.height, false);
+    shots.push(c);
+  }
+  await finishSession(shots, null);
+};
+
+/* ---------- result ---------- */
+function revokeAll(){ urls.forEach(u => URL.revokeObjectURL(u)); urls = []; }
+async function finishSession(canvases, vblob){
+  revokeAll();
+  videoBlob = vblob;
+  stripBlob = await canvasBlob(await buildStrip(canvases), "image/png");
+  photoBlobs = await Promise.all(canvases.map(c => canvasBlob(c, "image/jpeg", 0.92)));
+  stripURL = URL.createObjectURL(stripBlob);
+  photoURLs = photoBlobs.map(b => URL.createObjectURL(b));
+  urls = [stripURL, ...photoURLs];
+  sessionUrl = "";
+
   $("stripImg").src = stripURL;
-  $("dlVideo").disabled = !videoBlob;
-  $("booth").classList.add("hidden");
-  $("result").classList.remove("hidden");
-  busy = false; $("shootBtn").disabled = false; $("status").textContent = "Ready when you are.";
-  setupQR();
+  $("dlVideo").classList.toggle("hidden", !videoBlob);
+  $("shareBtn").classList.add("hidden");
+  $("cutBtn").setAttribute("aria-pressed", "false");
+  const layer = $("cutLayer"); layer.classList.add("hidden"); layer.innerHTML = "";
+  photoURLs.forEach((u, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("aria-label", "Download photo " + (i + 1));
+    b.style.left = (M / SW * 100) + "%"; b.style.width = (PW / SW * 100) + "%";
+    b.style.top = ((M + i * (PH + GAP)) / SH * 100) + "%"; b.style.height = (PH / SH * 100) + "%";
+    b.innerHTML = '<span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Save</span>';
+    b.onclick = () => save(photoURLs[i], "flashroll-photo-" + (i + 1) + ".jpg");
+    layer.appendChild(b);
+  });
+  const wrap = $("stripWrap"); wrap.classList.remove("print"); void wrap.offsetWidth; wrap.classList.add("print");
+  show("result");
+  if (serverOK) uploadSession(); else setQR("off");
 }
-
-/* ---------- QR ---------- */
-function showQR(text){
-  try {
-    const qr = qrcode(0, "M"); qr.addData(text); qr.make();
-    $("qrImg").innerHTML = qr.createImgTag(6, 8);
-    const im = $("qrImg").querySelector("img"); if (im) im.alt = "QR code linking to your session video";
-  } catch (e) { $("qrImg").textContent = ""; $("qrNote").textContent = "Couldn't draw the QR code (the QR library didn't load)."; }
+function save(href, name){
+  const a = document.createElement("a"); a.href = href; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
 }
-
-async function setupQR(){
-  $("qrImg").innerHTML = "";
-  if (!CONFIG.UPLOAD_URL) {
-    $("qrBox").classList.add("hidden");
-    return;
-  }
-  $("qrBox").classList.remove("hidden");
-  if (!videoBlob) { $("qrNote").textContent = "No video was recorded, so there's nothing to link."; return; }
-  $("qrNote").textContent = "Uploading your video...";
-  try {
-    const fd = new FormData(); fd.append(CONFIG.UPLOAD_FIELD, videoBlob, "session." + videoExt);
-    const res = await fetch(CONFIG.UPLOAD_URL, {method: "POST", body: fd});
-    if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
-    if (!data.url) throw new Error("no url");
-    showQR(data.url);
-    $("qrNote").textContent = "Point your phone camera here to watch and save the video.";
-  } catch (e) {
-    $("qrNote").textContent = "The upload didn't work, so there's no QR this time. You can still download the video.";
-  }
-}
-
-/* ---------- download / print ---------- */
-function save(href, name){ const a = document.createElement("a"); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 $("dlStrip").onclick = () => save(stripURL, "flashroll-strip.png");
-$("dlVideo").onclick = () => { if (videoBlob) { const u = URL.createObjectURL(videoBlob); save(u, "flashroll-session." + videoExt); setTimeout(() => URL.revokeObjectURL(u), 4000); } };
+$("dlVideo").onclick = () => { if (videoBlob) { const u = URL.createObjectURL(videoBlob); save(u, "flashroll-video." + videoExt); setTimeout(() => URL.revokeObjectURL(u), 5000); } };
+$("cutBtn").onclick = () => {
+  const on = $("cutBtn").getAttribute("aria-pressed") !== "true";
+  $("cutBtn").setAttribute("aria-pressed", on);
+  $("cutLayer").classList.toggle("hidden", !on);
+  if (on) toast("Tap a photo to save just that one.");
+};
+/* ---------- print-ready PDF: one 4x6in page, two 2x6in strips ---------- */
+async function makePdf(){
+  const strip = await buildStrip(photoCanvases, 2);                       // 1200 x 3600 px = 300 dpi
+  const jb = await canvasBlob(strip, "image/jpeg", 0.95);
+  const jpg = new Uint8Array(await jb.arrayBuffer());
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const push = d => { const b = typeof d === "string" ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const content = "q 144 0 0 432 0 0 cm /Im0 Do Q\nq 144 0 0 432 144 0 cm /Im0 Do Q\n" +
+    "0.5 G 0.6 w 144 0 m 144 7 l S 144 425 m 144 432 l S\n";           // small tick marks to cut along
+  push("%PDF-1.4\n");
+  const obj = (n, body) => { offs[n] = len; push(n + " 0 obj\n" + body + "\nendobj\n"); };
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 288 432] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>");
+  obj(4, "<< /Length " + content.length + " >>\nstream\n" + content + "endstream");
+  offs[5] = len;
+  push("5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + strip.width + " /Height " + strip.height +
+       " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n");
+  push(jpg); push("\nendstream\nendobj\n");
+  const xref = len;
+  let t = "xref\n0 6\n0000000000 65535 f \n";
+  for (let i = 1; i <= 5; i++) t += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  push(t + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(parts, {type: "application/pdf"});
+}
+$("pdfBtn").onclick = async () => {
+  $("pdfBtn").disabled = true;
+  try {
+    const u = URL.createObjectURL(await makePdf());
+    save(u, "flashroll-print-4x6.pdf");
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+  } catch (e) { toast("Couldn't make the PDF."); }
+  $("pdfBtn").disabled = false;
+};
 $("printBtn").onclick = () => {
   $("printArea").innerHTML = "";
   for (let i = 0; i < 2; i++) { const im = new Image(); im.src = stripURL; $("printArea").appendChild(im); }
-  const imgs = [...$("printArea").querySelectorAll("img")];
-  Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => {}) : 0)).then(() => window.print());
+  Promise.all([...$("printArea").querySelectorAll("img")].map(im => (im.decode ? im.decode().catch(() => {}) : 0))).then(() => window.print());
 };
-$("retake").onclick = () => { $("result").classList.add("hidden"); $("booth").classList.remove("hidden"); };
-$("shootBtn").onclick = runSession;
-$("startBtn").onclick = startCamera;
-document.addEventListener("keydown", e => {
-  if (e.code === "Space" && !$("booth").classList.contains("hidden") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); runSession(); }
-});
+$("shareBtn").onclick = async () => {
+  if (!sessionUrl) return;
+  if (navigator.share) { try { await navigator.share({title: "My photos from Flashroll", url: sessionUrl}); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(sessionUrl); toast("Link copied."); } catch (e) { window.prompt("Copy this link", sessionUrl); }
+};
+$("againBtn").onclick = () => {
+  uploadToken++;
+  if (source === "upload") show("setup"); else show("booth");
+};
+
+/* ---------- QR + server upload ---------- */
+function drawQR(text){
+  const q = QR.encode(text), scale = 8, quiet = 4, n = q.size + quiet * 2;
+  const c = document.createElement("canvas"); c.width = c.height = n * scale;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = "#000";
+  for (let r = 0; r < q.size; r++) for (let k = 0; k < q.size; k++) if (q.modules[r][k]) x.fillRect((k + quiet) * scale, (r + quiet) * scale, scale, scale);
+  c.setAttribute("role", "img"); c.setAttribute("aria-label", "QR code to download your photos and video");
+  return c;
+}
+function setQR(state, msg){
+  $("qrHolder").innerHTML = "";
+  $("qrRetry").classList.add("hidden");
+  $("shareBtn").classList.toggle("hidden", state !== "ready");
+  if (state === "off") {
+    $("qrTitle").textContent = "QR download is off";
+    $("qrNote").textContent = "Start the booth with server.js to turn on QR downloads. You can still download everything with the buttons above.";
+  } else if (state === "busy") {
+    $("qrTitle").textContent = "Getting your QR ready";
+    $("qrNote").textContent = msg;
+  } else if (state === "error") {
+    $("qrTitle").textContent = "No QR this time";
+    $("qrNote").textContent = msg;
+    $("qrRetry").classList.remove("hidden");
+  } else {
+    $("qrTitle").textContent = "Scan to download";
+    try {
+      $("qrHolder").appendChild(drawQR(msg));
+      $("qrNote").textContent = "Point your phone camera here to get your strip, photos and video.";
+    } catch (e) { $("qrNote").textContent = "Couldn't draw the QR code. Link: " + msg; }
+  }
+}
+async function put(id, name, blob, type){
+  const r = await fetch(BASE + "/api/session/" + id + "/" + name, {method: "PUT", headers: {"Content-Type": type}, body: blob});
+  if (!r.ok) throw new Error("upload failed " + r.status);
+}
+async function uploadSession(){
+  const token = ++uploadToken;
+  setQR("busy", "Starting upload...");
+  try {
+    const r = await fetch(BASE + "/api/session", {method: "POST"});
+    if (!r.ok) throw new Error("no session");
+    const {id, url} = await r.json();
+    const jobs = [["strip.png", stripBlob, "image/png"]];
+    photoBlobs.forEach((b, i) => jobs.push(["photo" + (i + 1) + ".jpg", b, "image/jpeg"]));
+    if (videoBlob) jobs.push(["video." + videoExt, videoBlob, videoExt === "mp4" ? "video/mp4" : "video/webm"]);
+    for (let i = 0; i < jobs.length; i++) {
+      if (token !== uploadToken) return;
+      setQR("busy", "Uploading " + (i + 1) + " of " + jobs.length + "...");
+      await put(id, jobs[i][0], jobs[i][1], jobs[i][2]);
+    }
+    if (token !== uploadToken) return;
+    sessionUrl = url;
+    setQR("ready", url);
+  } catch (e) {
+    if (token === uploadToken) setQR("error", "The upload to the booth server didn't work. Check that server.js is still running.");
+  }
+}
+$("qrRetry").onclick = uploadSession;
 </script>
 </body>
 </html>
